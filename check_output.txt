@@ -14,7 +14,11 @@ STRATA_PPC_SUMMARY:
   c=5 g=0.3 b=0.40 b_lobe=0.5159 | dEt/|dEb|=(26.0%,13.2%) | ki/ke=(1.384,1.497->extrap 1.643+/-0.024) | frac(Bi,Be,Ri,Re)=(-0.039,+0.018,+0.661,+0.361)
   c=6 g=1.0 b=0.40 b_lobe=0.5159 | dEt/|dEb|=(46.7%,21.9%) | ki/ke=(1.280,1.345->extrap 1.416+/-0.023) | frac(Bi,Be,Ri,Re)=(+0.029,+0.060,+0.555,+0.353)
   c=7 g=2.0 b=0.40 b_lobe=0.5159 | dEt/|dEb|=(244.6%,98.6%) | ki/ke=(0.330,0.542->extrap 1.044+/-0.037) | frac(Bi,Be,Ri,Re)=(+0.171,+0.154,+0.353,+0.349)
-C7_PPC_CONVERGENCE_KI_KE: ppc=16,32,64,128 -> [0.354, 0.524, 0.822, 1.003]
+C7_PPC_KI_KE_FINITE_DX0125: ppc=16,32,64,128 -> [0.354, 0.524, 0.822, 1.003] (stat SE only on extrap; NOT converged in dx)
+C3_SYSTEMATICS: arch_inf=1.110+/-0.028(stat) arch_pred128=0.857 fix_p128=0.865 extrap_64_128=1.139 fix_minus_p0_128=1.265 dx0625_p16=1.318 sys_dx0125=[1.01,1.26] sys_incl_dx0625=[1.01,1.32]
+C7_SYSTEMATICS: arch_inf=1.044+/-0.037(stat) arch_pred128=0.864 fix_p128=1.003 extrap_64_128=1.286 fix_minus_p0_128=1.509 dx0625_p16=5.117 sys_dx0125=[0.95,1.51] sys_incl_dx0625=[0.95,5.12]
+SPECTRAL_RANGES_T133: n=16/16 MB_R2=0.99624-0.99999 PL_R2=0.95236-0.98657 p=6.86-11.32
+SPECTRAL_RANGES_T333: n=15/16 MB_R2=0.98878-0.99984 PL_R2=0.93904-0.99037 p=6.08-8.79
 TAMPER_TESTS:
 TAMPER T1_flux0_e1p15: REJECTED
 TAMPER T2_Etot_balance: REJECTED
@@ -31,4 +35,6 @@ TAMPER T12_summary_dEtot_ratio: REJECTED
 TAMPER T13_ctrl_work_exact: REJECTED
 TAMPER T14_ctrl_epar_eperp_sum: REJECTED
 TAMPER T15_manifest_sha256: REJECTED
-VERDICT: PASS (15/15 tamper tests rejected)
+TAMPER T16_sys_dx0625_c7: REJECTED
+TAMPER T17_spectral_long_range: REJECTED
+VERDICT: PASS (17/17 tamper tests rejected)

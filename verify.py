@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure-stdlib verifier and 15/15 fail-closed tamper suite for PC-004850."""
+"""Pure-stdlib verifier and 17/17 fail-closed tamper suite for PC-004850."""
 
 import copy
 import gzip
@@ -327,7 +327,7 @@ def check_archive_and_summary(shards: List[dict], controls: dict, summary: dict)
     for k in ("Eb", "Ee", "flux_range", "Ez_sheet_mean", "Etot"):
         assert par["orig_t1"][k] == par["fix0_t1"][k], f"parity mismatch on {k}"
 
-    # Check ppc=16..128 convergence on c=7 (ki/ke rises monotonically toward ~1)
+    # Check ppc=16..128 progression on c=7 (finite ppc=128 is NOT converged in dx; dx0625_p16_c7 gives 5.117)
     kikes_c7 = [
         (full[f"fix_p{p}_c7"]["series"][-1]["species"][0]["kinetic"] - full[f"fix_p{p}_c7"]["series"][0]["species"][0]["kinetic"])
         / (full[f"fix_p{p}_c7"]["series"][-1]["species"][1]["kinetic"] - full[f"fix_p{p}_c7"]["series"][0]["species"][1]["kinetic"])
@@ -335,6 +335,92 @@ def check_archive_and_summary(shards: List[dict], controls: dict, summary: dict)
     ]
     assert kikes_c7[0] < kikes_c7[1] < kikes_c7[2] < kikes_c7[3], f"c=7 ki/ke not monotonic: {kikes_c7}"
     assert kikes_c7[0] < 0.40 and kikes_c7[3] > 0.95
+
+    # Verify revision1_systematics (dx=0.0625 runs, estimator spread, and spectral fit ranges)
+    r1 = summary["revision1_systematics"]
+    assert "statistical sampling SEs only" in r1["stat_se_note"]
+    sys_out = {}
+    for cid in (0, 3, 4, 7):
+        sc = r1["cases"][f"c{cid}"]
+        s16 = summary["strata"][2 * cid]
+        s32 = summary["strata"][2 * cid + 1]
+        ex = summary["extrapolations"][cid]
+        i16, e16 = s16["dEk_i_mean"], s16["dEk_e_mean"]
+        i32, e32 = s32["dEk_i_mean"], s32["dEk_e_mean"]
+        arch_p128 = (1.75 * i32 - 0.75 * i16) / (1.75 * e32 - 0.75 * e16)
+        assert math.isclose(sc["archive_extrap_0"], ex["ki_over_ke_extrap_0"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["archive_extrap_0_stat_se"], ex["ki_over_ke_extrap_0_se"], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["archive_fit_pred_ppc128"], arch_p128, rel_tol=1e-9, abs_tol=1e-12)
+
+        def ctrl_dk(name):
+            ser = full[name]["series"]
+            return (
+                ser[-1]["species"][0]["kinetic"] - ser[0]["species"][0]["kinetic"],
+                ser[-1]["species"][1]["kinetic"] - ser[0]["species"][1]["kinetic"],
+                ser[-1]["Etot"] - ser[0]["Etot"],
+                ser[-1]["Eb"] - ser[0]["Eb"],
+                ser[-1]["Ee"] - ser[0]["Ee"],
+            )
+
+        dk16 = ctrl_dk(f"fix_p16_c{cid}")
+        dk32 = ctrl_dk(f"fix_p32_c{cid}")
+        dk64 = ctrl_dk(f"fix_p64_c{cid}")
+        dk128 = ctrl_dk(f"fix_p128_c{cid}")
+        p128 = ctrl_dk(f"p0_p128_c{cid}")
+        dx06 = ctrl_dk(f"dx0625_p16_c{cid}")
+        ext_16_32 = (2.0 * dk32[0] - dk16[0]) / (2.0 * dk32[1] - dk16[1])
+        ext_32_64 = (2.0 * dk64[0] - dk32[0]) / (2.0 * dk64[1] - dk32[1])
+        ext_64_128 = (2.0 * dk128[0] - dk64[0]) / (2.0 * dk128[1] - dk64[1])
+        xs = [1.0 / 16.0, 1.0 / 32.0, 1.0 / 64.0, 1.0 / 128.0]
+        _, a_i, _ = ols_fit(xs, [dk16[0], dk32[0], dk64[0], dk128[0]])
+        _, a_e, _ = ols_fit(xs, [dk16[1], dk32[1], dk64[1], dk128[1]])
+        ols_all = a_i / a_e
+        sub128 = (dk128[0] - p128[0]) / (dk128[1] - p128[1])
+        dx06_kike = dx06[0] / dx06[1]
+
+        assert math.isclose(sc["ctrl_fix_ki_over_ke"]["128"], dk128[0] / dk128[1], rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["ctrl_extrap_16_32"], ext_16_32, rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["ctrl_extrap_32_64"], ext_32_64, rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["ctrl_extrap_64_128"], ext_64_128, rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["ctrl_ols_16_128"], ols_all, rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["ctrl_fix_minus_p0_ki_over_ke"]["128"], sub128, rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["dx0625_p16_ki_over_ke"], dx06_kike, rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["dx0625_dEtot_drop_ratio"], dk16[2] / dx06[2], rel_tol=1e-9, abs_tol=1e-12)
+        ests0125 = [ex["ki_over_ke_extrap_0"], ext_16_32, ext_32_64, ext_64_128, ols_all, sub128]
+        ests_all = ests0125 + [dx06_kike]
+        assert math.isclose(sc["sys_range_dx0125"][0], min(ests0125), rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["sys_range_dx0125"][1], max(ests0125), rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["sys_range_incl_dx0625_p16"][0], min(ests_all), rel_tol=1e-9, abs_tol=1e-12)
+        assert math.isclose(sc["sys_range_incl_dx0625_p16"][1], max(ests_all), rel_tol=1e-9, abs_tol=1e-12)
+        sys_out[cid] = sc
+
+    # Verify spectral fit ranges directly from controls (long_fix_c0..c7) and summary
+    arch_sr = r1["spectral_fit_ranges"]["archive_ppc32_t133"]
+    long_sr = r1["spectral_fit_ranges"]["long_fix_t333"]
+    arch_fits = summary["spectral_fits_archive_ppc32"]
+    assert arch_sr["n_fitted"] == len(arch_fits) == 16
+    assert math.isclose(arch_sr["r2_mb_min"], min(x["r2_mb"] for x in arch_fits), rel_tol=1e-9)
+    assert math.isclose(arch_sr["r2_mb_max"], max(x["r2_mb"] for x in arch_fits), rel_tol=1e-9)
+    assert math.isclose(arch_sr["r2_pl_min"], min(x["r2_pl"] for x in arch_fits), rel_tol=1e-9)
+    assert math.isclose(arch_sr["r2_pl_max"], max(x["r2_pl"] for x in arch_fits), rel_tol=1e-9)
+    assert math.isclose(arch_sr["power_law_index_min"], min(x["power_law_index"] for x in arch_fits), rel_tol=1e-9)
+    assert math.isclose(arch_sr["power_law_index_max"], max(x["power_law_index"] for x in arch_fits), rel_tol=1e-9)
+
+    recomputed_long = []
+    for cid in range(8):
+        ser_end = full[f"long_fix_c{cid}"]["series"][-1]
+        for sp_i in (0, 1):
+            spec = ser_end["species"][sp_i]["spectrum"]
+            pts = [10.0 ** (-7.0 + (k + 0.5) / 8.0) for k, h in enumerate(spec) if 10.0 ** (-7.0 + (k + 0.5) / 8.0) >= 0.006 and h >= 1e-6]
+            if len(pts) >= 4:
+                recomputed_long.append(fit_spec(spec, 0.006, 1e-6))
+    assert long_sr["n_fitted"] == len(recomputed_long) == len(summary["spectral_fits_long_t333"]) == 15
+    assert math.isclose(long_sr["r2_mb_min"], min(x["r2_mb"] for x in recomputed_long), rel_tol=1e-9)
+    assert math.isclose(long_sr["r2_mb_max"], max(x["r2_mb"] for x in recomputed_long), rel_tol=1e-9)
+    assert math.isclose(long_sr["r2_pl_min"], min(x["r2_pl"] for x in recomputed_long), rel_tol=1e-9)
+    assert math.isclose(long_sr["r2_pl_max"], max(x["r2_pl"] for x in recomputed_long), rel_tol=1e-9)
+    assert math.isclose(long_sr["power_law_index_min"], min(x["p"] for x in recomputed_long), rel_tol=1e-9)
+    assert math.isclose(long_sr["power_law_index_max"], max(x["p"] for x in recomputed_long), rel_tol=1e-9)
 
     return {
         "total_runs": len(cases),
@@ -351,6 +437,9 @@ def check_archive_and_summary(shards: List[dict], controls: dict, summary: dict)
         "ctrl_max_work_err": c_max_we,
         "ctrl_max_epar_eperp_err": c_max_epe,
         "kikes_c7": kikes_c7,
+        "sys_out": sys_out,
+        "arch_sr": arch_sr,
+        "long_sr": long_sr,
     }
 
 
@@ -420,6 +509,14 @@ def run_tamper_tests(shards: List[dict], controls: dict, summary: dict, data_man
     mm["files"]["solve.cpp.gz"]["raw_sha256"] = ("0" if old[0] != "0" else "1") + old[1:]
     check_expect_fail("T15_manifest_sha256", lambda: verify_data_manifest(mm, DATA))
 
+    sm3 = copy.deepcopy(summary)
+    sm3["revision1_systematics"]["cases"]["c7"]["dx0625_p16_ki_over_ke"] -= 1.0
+    check_expect_fail("T16_sys_dx0625_c7", lambda: check_archive_and_summary(shards, controls, sm3))
+
+    sm4 = copy.deepcopy(summary)
+    sm4["revision1_systematics"]["spectral_fit_ranges"]["long_fix_t333"]["power_law_index_max"] += 1.0
+    check_expect_fail("T17_spectral_long_range", lambda: check_archive_and_summary(shards, controls, sm4))
+
     return passed
 
 
@@ -457,7 +554,26 @@ def main() -> int:
             f"ki/ke=({s16['ki_over_ke']:.3f},{s32['ki_over_ke']:.3f}->extrap {e['ki_over_ke_extrap_0']:.3f}+/-{e['ki_over_ke_extrap_0_se']:.3f}) | "
             f"frac(Bi,Be,Ri,Re)=({e['frac_Bi']:+.3f},{e['frac_Be']:+.3f},{e['frac_Ri']:+.3f},{e['frac_Re']:+.3f})"
         )
-    print(f"C7_PPC_CONVERGENCE_KI_KE: ppc=16,32,64,128 -> {[round(x, 3) for x in st['kikes_c7']]}")
+    print(f"C7_PPC_KI_KE_FINITE_DX0125: ppc=16,32,64,128 -> {[round(x, 3) for x in st['kikes_c7']]} (stat SE only on extrap; NOT converged in dx)")
+    for cid in (3, 7):
+        sc = st["sys_out"][cid]
+        print(
+            f"C{cid}_SYSTEMATICS: arch_inf={sc['archive_extrap_0']:.3f}+/-{sc['archive_extrap_0_stat_se']:.3f}(stat) "
+            f"arch_pred128={sc['archive_fit_pred_ppc128']:.3f} fix_p128={sc['ctrl_fix_ki_over_ke']['128']:.3f} "
+            f"extrap_64_128={sc['ctrl_extrap_64_128']:.3f} fix_minus_p0_128={sc['ctrl_fix_minus_p0_ki_over_ke']['128']:.3f} "
+            f"dx0625_p16={sc['dx0625_p16_ki_over_ke']:.3f} "
+            f"sys_dx0125=[{sc['sys_range_dx0125'][0]:.2f},{sc['sys_range_dx0125'][1]:.2f}] "
+            f"sys_incl_dx0625=[{sc['sys_range_incl_dx0625_p16'][0]:.2f},{sc['sys_range_incl_dx0625_p16'][1]:.2f}]"
+        )
+    a_sr, l_sr = st["arch_sr"], st["long_sr"]
+    print(
+        f"SPECTRAL_RANGES_T133: n={a_sr['n_fitted']}/16 MB_R2={a_sr['r2_mb_min']:.5f}-{a_sr['r2_mb_max']:.5f} "
+        f"PL_R2={a_sr['r2_pl_min']:.5f}-{a_sr['r2_pl_max']:.5f} p={a_sr['power_law_index_min']:.2f}-{a_sr['power_law_index_max']:.2f}"
+    )
+    print(
+        f"SPECTRAL_RANGES_T333: n={l_sr['n_fitted']}/16 MB_R2={l_sr['r2_mb_min']:.5f}-{l_sr['r2_mb_max']:.5f} "
+        f"PL_R2={l_sr['r2_pl_min']:.5f}-{l_sr['r2_pl_max']:.5f} p={l_sr['power_law_index_min']:.2f}-{l_sr['power_law_index_max']:.2f}"
+    )
     print("TAMPER_TESTS:")
     n_tamper = run_tamper_tests(shards, controls, summary, data_manifest)
     print(f"VERDICT: PASS ({n_tamper}/{n_tamper} tamper tests rejected)")

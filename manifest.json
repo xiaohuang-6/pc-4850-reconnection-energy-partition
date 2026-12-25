@@ -3,32 +3,12 @@
   "problem_id": "PC-004850",
   "files": {
     "README.md": {
-      "bytes": 6689,
-      "sha256": "d9150aa34b30f3a7a48d4e9f4af68401a00fa0574262a3ab811625e72110fdce"
+      "bytes": 8034,
+      "sha256": "198f2e84daeb065262c627528510719c9954e1f6ae11299fbee932fbf27f3784"
     },
     "check_output.txt": {
-      "bytes": 2648,
-      "sha256": "cc220f39999ca9d4384dc15724bc23ecb359a559b192ba4379d006efac79262c"
-    },
-    "log.md": {
-      "bytes": 2990,
-      "sha256": "98177d47e33eef1feb784d195160cf7f438105f52f515c1a88ad11b193111da3"
-    },
-    "proof.md": {
-      "bytes": 26165,
-      "sha256": "4dda901fc2050dcbc761cbec8741a5af629708fcc16b70d5064165e9019b7c79"
-    },
-    "summary.json": {
-      "bytes": 235908,
-      "sha256": "983e9c8b115aa6c64e0530b01ac13aab6b2d5acbc57034c28b8ff12f08c34f32"
-    },
-    "verify.py": {
-      "bytes": 23329,
-      "sha256": "4b60b92f90c2b1122dee29be25b10e0dee87c7dfcbfcc9a2eae944d531ee2056"
-    },
-    "verify.sh": {
-      "bytes": 83,
-      "sha256": "57c2412af52103ea7ad6845bbc1d47012f76e9eb0743db43d94e420919deecc0"
+      "bytes": 3325,
+      "sha256": "8f3506f5dc06da0213a74c349da2c04cb35d26f064a4cfea3244ddb8bb0fc59d"
     },
     "data/controls.json.gz": {
       "bytes": 1506567,
@@ -65,6 +45,26 @@
     "data/solve_fixed.cpp.gz": {
       "bytes": 7191,
       "sha256": "9b13664365127963d083518a322122d6088927da65c66f64c3d94e5b07c04628"
+    },
+    "log.md": {
+      "bytes": 4753,
+      "sha256": "bd2fa768fadcd720839eeb9454a0a116813a65f3d3242d2b9a3d651bd0a604e9"
+    },
+    "proof.md": {
+      "bytes": 31559,
+      "sha256": "188b0b5cf13b5bb51f9c86091d1809ca07e08befdfe5557ba928e6e3e1392a77"
+    },
+    "summary.json": {
+      "bytes": 242944,
+      "sha256": "e062666db9115452e11327e67264dbb312d863a56df5a476b2429d4a90b936f5"
+    },
+    "verify.py": {
+      "bytes": 30849,
+      "sha256": "8ca984e5b9085e58e0e3d5535956ee6dd2213db44518c6ad080775924eb40bb7"
+    },
+    "verify.sh": {
+      "bytes": 83,
+      "sha256": "57c2412af52103ea7ad6845bbc1d47012f76e9eb0743db43d94e420919deecc0"
     }
   }
 }

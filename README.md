@@ -15,11 +15,11 @@ Partial, machine-verified audit, bug diagnosis, patched-solver verification, and
    - **Non-Jüttner `tail_frame(0)` asymmetry & `Ly = 8 d_i` lobe `beta` inflation** (cross-checked with sibling `PC-3172 #7366`): Gaussian `u` suppresses initial `tail_frame_e(0)` by `40%` relative to ions, and finite `Ly = 8 d_i` inflates midplane reconnecting beta to **`β_lobe,rec = 0.1261`** (`3.15×` nominal `0.04`) and **`0.5159`** (`1.29×` nominal `0.40`).
 4. **Strongest physics finding — `guide = 2.0` self-heating artifact reverses apparent species dominance:**
    - Across all 16 archive strata, `dEtot(t)` grows linearly (`R² = 0.99946–0.99996`) and halves cleanly with `ppc` (`1.946–2.012×`). At `guide = 2.0`, `dEtot/|dEb|` reaches **`193.1–244.6%`** (`ppc = 16`) and **`87.8–98.6%`** (`ppc = 32`), flipping `dRi` negative and making electrons appear `2–3×` favored (`dEk_i/dEk_e = 0.312–0.542`).
-   - Richardson `1/ppc` extrapolation flips `dEk_i/dEk_e` to **`1.110 ± 0.028`** (`c = 3`) and **`1.044 ± 0.037`** (`c = 7`). Direct full-resolution `ppc = 16, 32, 64, 128` controls confirm **`c = 7`: `0.354 → 0.524 → 0.822 → 1.003`** and **`c = 3`: `0.31 → 0.48 → 0.70 → 0.86`**.
-   - Zero-perturbation (`pert = 0`) controls account for **`94%`** of `dEtot` at `c = 7` (`ppc = 32`) and `40–70%` of `dTe` at `c = 4` (`beta = 0.40`). Halving grid spacing to `dx = 0.0625` (`256 × 128`, `ppc = 16`) drops `dEtot` by `4.17–4.30×` at `guide = 0` and **`7.16–7.32×`** at `guide = 2.0` (eliminating the `guide = 2.0` excess heating spike), whereas halving `dt = 0.02` leaves `dEtot` unchanged.
-5. **Pre-fast reconnection & absence of nonthermal power laws:** Peak `dF/dt` is only `0.0116–0.0221 B_{x,asym}²` (`3.5–8.4%` of upstream flux reconnected by `t = 133.32`), and **16/16** archive species spectra (plus **15/15** fitted `t = 333.32` long-horizon spectra) are well fit by heated Maxwell-Boltzmann distributions (`R² = 0.99624–0.99999` vs power-law `R² = 0.95236–0.98657`, `p = 6.86–11.32` over `0.37–0.63` decades).
+   - Archive Richardson `1/ppc` extrapolation reverses the spurious electron-favored ratio to `ki/ke = 1.110 ± 0.028` (`c = 3`) and `1.044 ± 0.037` (`c = 7`), where **`± 0.028` and `± 0.037` are statistical sampling SEs only** (fixed `dx = 0.125`, `dt = 0.04`, `ppc ∈ {16, 32}`). **We withdraw the prior near-equipartition claim:** `guide = 2.0` `ki/ke` is not converged in `dx` or jointly in `(dx, ppc)`. Single-seed patched controls give `c = 7`: `0.354 → 0.524 → 0.822 → 1.003` and `c = 3`: `0.311 → 0.479 → 0.695 → 0.865` (`ppc = 16, 32, 64, 128`). The `ppc = 128` value `1.003` at `c = 7` does **not** directly confirm the extrapolated `1.044`: the archive `1/ppc` fit predicts **`0.864`** at `ppc = 128` (`0.857` at `c = 3`), extrapolating the `ppc = 64, 128` controls gives **`1.29`** (`1.14` at `c = 3`), and subtracting `pert = 0` at `ppc = 128` gives **`1.51`** (`1.26` at `c = 3`), yielding fixed-`dx = 0.125` systematic ranges of **`1.01–1.26`** (`c = 3`) and **`0.95–1.51`** (`c = 7`).
+   - Zero-perturbation (`pert = 0`) controls account for **`94%`** of `dEtot` at `c = 7` (`ppc = 32`) and `40–70%` of `dTe` at `c = 4` (`beta = 0.40`). Halving grid spacing to `dx = 0.0625` (`256 × 128`, `dt = 0.02`, `ppc = 16`, single realization) drops `dEtot` by `4.18–4.30×` at `guide = 0` and **`7.19–7.33×`** at `guide = 2.0` (eliminating the `+52–63%` `guide = 2.0` `dEtot` spike), whereas halving `dt = 0.02` leaves `dEtot` unchanged. However, at `dx = 0.0625, ppc = 16`, **`dx0625_p16_c3` gives `ki/ke = 1.32`** (`dEe/|dEb| = 27.5%`, `dEtot/|dEb| = 26.3%`) and **`dx0625_p16_c7` gives `ki/ke = 5.12`** (`dEe/|dEb| = 58.2%`, `dEtot/|dEb| = 30.1%`, tiny `dEk_e = +6.58e-6`, both with negative `dRi, dRe`), expanding the `c = 7` spread to **`0.95–5.12`**.
+5. **Pre-fast reconnection & absence of nonthermal power laws:** Peak `dF/dt` is only `0.0116–0.0221 B_{x,asym}²` (`3.5–8.4%` of upstream flux reconnected by `t = 133.32`), and **16/16** archive species spectra at `t = 133.32` are well fit by heated Maxwell-Boltzmann distributions (`R² = 0.99624–0.99999` vs power-law `R² = 0.95236–0.98657`, `p = 6.86–11.32` over `0.37–0.63` decades). At `t = 333.32`, **15/15** fitted spectra (`c = 3` electrons have `< 4` bins above `1e-6`) likewise favor Maxwell-Boltzmann fits (`R² = 0.98878–0.99984` vs power-law `R² = 0.93904–0.99037`, `p = 6.08–8.79` over `0.37–0.63` decades).
 
-Full **`PC-004850`** remains open (missing density/field asymmetry, `mi/me = 1836`, 3D transport, larger periodic/open domains, and genuine nonthermal tail formation). See [proof.md](proof.md).
+Full **`PC-004850`** remains open (missing density/field asymmetry, `mi/me = 1836`, 3D transport, larger periodic/open domains, joint `(dx, ppc)` multi-seed convergence at `guide = 2.0`, and genuine nonthermal tail formation). See [proof.md](proof.md).
 
 ## Reproduction
 
@@ -27,12 +27,12 @@ Full **`PC-004850`** remains open (missing density/field asymmetry, `mi/me = 183
 PYTHONDONTWRITEBYTECODE=1 sh verify.sh
 ```
 
-Pure Python 3 standard library only; verified byte-identical across two consecutive runs with **15/15 fail-closed tamper tests** rejected (`check_output.txt` SHA-256 `cc220f39999ca9d4384dc15724bc23ecb359a559b192ba4379d006efac79262c`).
+Pure Python 3 standard library only; verified byte-identical across two consecutive runs with **17/17 fail-closed tamper tests** rejected (`check_output.txt` SHA-256 `8f3506f5dc06da0213a74c349da2c04cb35d26f064a4cfea3244ddb8bb0fc59d`).
 
 ## Contents
 
 - `proof.md` — full technical report, derivations, archive & control tables, spectral fits, scope limits, and verified citations
-- `verify.py` / `verify.sh` — pure-stdlib verifier and 15/15 fail-closed tamper suite
+- `verify.py` / `verify.sh` — pure-stdlib verifier and 17/17 fail-closed tamper suite
 - `check_output.txt` — exact stdout of `PYTHONDONTWRITEBYTECODE=1 sh verify.sh`
 - `summary.json` — machine-readable archive, extrapolation, spectral-fit, and 118-run control summary
 - `log.md` — concise audit and verification log
