@@ -1,0 +1,34 @@
+DATA_MANIFEST: OK (8 gz files, 10764730 gz / 34266190 raw bytes)
+SOLVE_CPP_MD5: 09cf10e29988011193c770e57b33f8a9 (shared fam03: PC-8963 #7317, PC-755 #7336, PC-4227 #7345, PC-3172 #7366)
+SOLVE_FIXED_SHA256: 47d3b9e4286fafcc5a3e3db3085317d577cc4d54cda0a2e2f0a938ccf3b8f5ba
+ARCHIVE: 512/512 complete, failed=0, 16896 snapshots
+INVARIANTS: max_gauss=1.7482e-18 max_divB=5.2133e-18 max_etot_resid=1.0240e-10 max_rand_resid=1.0000e-11 max_spec_drift=4.3591e-08 max_dP=1.8663e-05 max_flux0_err=1.0361e-11
+CONTROLS: 118 full + 41 early | max_gauss=1.3056e-18 max_divB=6.2848e-18 max_work_err=1.0000e-11 max_epar_eperp_err=1.0000e-12
+ANALYTIC_INIT: flux0(e=1.15)=0.0558773507 flux0(e=1.00)=0.0485890006 step1_dEb_jpert=-9.2853e-08 psi_up=0.187634
+STRATA_PPC_SUMMARY:
+  c=0 g=0.0 b=0.04 b_lobe=0.1261 | dEt/|dEb|=(19.7%,10.3%) | ki/ke=(1.068,1.155->extrap 1.272+/-0.015) | frac(Bi,Be,Ri,Re)=(-0.039,+0.008,+0.598,+0.431)
+  c=1 g=0.3 b=0.04 b_lobe=0.1261 | dEt/|dEb|=(20.1%,10.2%) | ki/ke=(1.159,1.272->extrap 1.424+/-0.014) | frac(Bi,Be,Ri,Re)=(+0.016,+0.016,+0.571,+0.396)
+  c=2 g=1.0 b=0.04 b_lobe=0.1261 | dEt/|dEb|=(41.0%,20.2%) | ki/ke=(0.906,1.050->extrap 1.256+/-0.014) | frac(Bi,Be,Ri,Re)=(+0.107,+0.061,+0.449,+0.382)
+  c=3 g=2.0 b=0.04 b_lobe=0.1261 | dEt/|dEb|=(193.1%,87.8%) | ki/ke=(0.312,0.500->extrap 1.110+/-0.028) | frac(Bi,Be,Ri,Re)=(+0.245,+0.162,+0.276,+0.308)
+  c=4 g=0.0 b=0.40 b_lobe=0.5159 | dEt/|dEb|=(27.1%,14.1%) | ki/ke=(1.253,1.345->extrap 1.469+/-0.024) | frac(Bi,Be,Ri,Re)=(-0.082,+0.013,+0.678,+0.393)
+  c=5 g=0.3 b=0.40 b_lobe=0.5159 | dEt/|dEb|=(26.0%,13.2%) | ki/ke=(1.384,1.497->extrap 1.643+/-0.024) | frac(Bi,Be,Ri,Re)=(-0.039,+0.018,+0.661,+0.361)
+  c=6 g=1.0 b=0.40 b_lobe=0.5159 | dEt/|dEb|=(46.7%,21.9%) | ki/ke=(1.280,1.345->extrap 1.416+/-0.023) | frac(Bi,Be,Ri,Re)=(+0.029,+0.060,+0.555,+0.353)
+  c=7 g=2.0 b=0.40 b_lobe=0.5159 | dEt/|dEb|=(244.6%,98.6%) | ki/ke=(0.330,0.542->extrap 1.044+/-0.037) | frac(Bi,Be,Ri,Re)=(+0.171,+0.154,+0.353,+0.349)
+C7_PPC_CONVERGENCE_KI_KE: ppc=16,32,64,128 -> [0.354, 0.524, 0.822, 1.003]
+TAMPER_TESTS:
+TAMPER T1_flux0_e1p15: REJECTED
+TAMPER T2_Etot_balance: REJECTED
+TAMPER T3_random_identity: REJECTED
+TAMPER T4_gauss_bound: REJECTED
+TAMPER T5_divB_bound: REJECTED
+TAMPER T6_spectrum_drift: REJECTED
+TAMPER T7_momentum_drift: REJECTED
+TAMPER T8_nan_injection: REJECTED
+TAMPER T9_incomplete_flag: REJECTED
+TAMPER T10_duplicate_key: REJECTED
+TAMPER T11_summary_ki_ke: REJECTED
+TAMPER T12_summary_dEtot_ratio: REJECTED
+TAMPER T13_ctrl_work_exact: REJECTED
+TAMPER T14_ctrl_epar_eperp_sum: REJECTED
+TAMPER T15_manifest_sha256: REJECTED
+VERDICT: PASS (15/15 tamper tests rejected)
